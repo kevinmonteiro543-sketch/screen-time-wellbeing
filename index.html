@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Meta & SEO -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact of Screen Time on Digital Wellbeing — Kevin Monteiro</title>
+    <meta name="description" content="Field project investigating screen-time habits & digital wellbeing among young adults. Interactive charts, key insights, and SmartScreen Tracker app concept.">
+    
+    <!-- OpenGraph -->
+    <meta property="og:title" content="Impact of Screen Time on Digital Wellbeing — Kevin Monteiro">
+    <meta property="og:description" content="Field project investigating screen-time habits & digital wellbeing among young adults.">
+    <meta property="og:image" content="OG_IMAGE_URL">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Styles -->
+    <style>
+        :root {
+            --primary: #2D76C8;
+            --accent: #8FB8E8;
+            --bg-start: #f7fbff;
+            --bg-end: #ffffff;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --muted: #6B7B8F;
+            --shadow: rgba(45, 118, 200, 0.08);
+            --radius: 14px;
+            --max-width: 1080px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        /* Header */
+        .header {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 32px;
+            align-items: start;
+            margin-bottom: 64px;
+            min-height: 60vh;
+        }
+        
+        .header-content h1 {
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+        
+        .header-content .subtitle {
+            font-size: 1.25rem;
+            color: var(--muted);
+            margin-bottom: 32px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+        
+        .btn-secondary {
+            background: var(--card);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .project-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: 0 8px 32px var(--shadow);
+            max-width: 320px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin: 0 auto 16px;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 80px;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: 0 4px 24px var(--shadow);
+            margin-bottom: 24px;
+        }
+        
+        .summary-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+        
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-bottom: 32px;
+            justify-content: center ;
+        }
+        
+        .chart-container {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 4px 24px var(--shadow);
+            position: relative;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            margin-bottom: 16px;
+        }
+        
+        .chart-caption {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .chart-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        /* Insights */
+        .insights-list {
+            list-style: none;
+            display: grid;
+            gap: 16px;
+        }
+        
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 2px 12px var(--shadow);
+        }
+        
+        .insight-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+        
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .feature-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 24px var(--shadow);
+            transition: transform 0.2s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            border-radius: var(--radius);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        /* Form Embed */
+        .form-container {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: 0 4px 24px var(--shadow);
+            text-align: center;
+        }
+        
+        .form-iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+        }
+        
+        /* References */
+        .references-list {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 4px 24px var(--shadow);
+        }
+        
+        .reference-item {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            text-indent: -20px;
+            font-size: 0.95rem;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--muted);
+            border-top: 1px solid rgba(45, 118, 200, 0.1);
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .header {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 24px;
+            }
+            
+            .project-card {
+                max-width: 100%;
+                margin: 0 auto;
+            }
+            
+            .header-actions {
+                justify-content: center;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        :focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>Impact of Screen Time on Digital Wellbeing</h1>
+                <p class="subtitle">Field Project — SY B.Sc. Computer Science — Kevin Monteiro</p>
+                <div class="header-actions">
+                    <a href="#charts" class="btn btn-primary">
+                        <span>📊</span> View interactive charts
+                    </a>
+                    <a href="#smartscreen" class="btn btn-secondary">
+                        <span>📱</span> SmartScreen concept
+                    </a>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="logo">SW</div>
+                <h3>Project Snapshot</h3>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-top: 8px;">
+                    Investigating screen-time habits among young adults and proposing digital wellbeing solutions.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Project Summary -->
+    <section class="container section reveal" id="summary">
+        <h2 class="section-title">Project Summary</h2>
+        <div class="card">
+            <p class="summary-text">
+                This field project investigates how daily screen exposure affects physical and mental wellbeing, focusing on young adults (majority 18–25). Data from a structured Google Form survey (n = 45) was analyzed and contrasted with key literature. Below are interactive visualizations, concise insights, and a proposed digital solution — the SmartScreen Tracker.
+            </p>
+        </div>
+    </section>
+
+    <!-- Interactive Charts -->
+    <section class="container section reveal" id="charts">
+        <h2 class="section-title">Interactive Charts</h2>
+        <div class="charts-grid">
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="chart1" role="img" aria-label="Average daily screen time distribution chart"></canvas>
+                </div>
+                <p class="chart-caption">Figure 1 — Average daily screen time distribution.</p>
+                <div class="chart-actions">
+                    <button class="btn btn-secondary btn-small" onclick="downloadChart('chart1', 'screen-time-distribution')">
+                        Download PNG
+                    </button>
+                    <button class="btn btn-secondary btn-small" onclick="copyData('screenTime')">
+                        Copy Data
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="chart2" role="img" aria-label="Device usage patterns chart"></canvas>
+                </div>
+                <p class="chart-caption">Figure 2 — Device usage patterns.</p>
+                <div class="chart-actions">
+                    <button class="btn btn-secondary btn-small" onclick="downloadChart('chart2', 'device-usage')">
+                        Download PNG
+                    </button>
+                    <button class="btn btn-secondary btn-small" onclick="copyData('deviceUsage')">
+                        Copy Data
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="chart3" role="img" aria-label="Primary screen activities chart"></canvas>
+                </div>
+                <p class="chart-caption">Figure 3 — Primary screen activities.</p>
+                <div class="chart-actions">
+                    <button class="btn btn-secondary btn-small" onclick="downloadChart('chart3', 'primary-activities')">
+                        Download PNG
+                    </button>
+                    <button class="btn btn-secondary btn-small" onclick="copyData('activities')">
+                        Copy Data
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="chart4" role="img" aria-label="Effects reported chart"></canvas>
+                </div>
+                <p class="chart-caption">Figure 4 — Effects reported due to prolonged screen time.</p>
+                <div class="chart-actions">
+                    <button class="btn btn-secondary btn-small" onclick="downloadChart('chart4', 'effects-reported')">
+                        Download PNG
+                    </button>
+                    <button class="btn btn-secondary btn-small" onclick="copyData('effects')">
+                        Copy Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Insights -->
+    <section class="container section reveal" id="insights">
+        <h2 class="section-title">Key Insights</h2>
+        <ul class="insights-list">
+            <li class="insight-item">
+                <div class="insight-icon"></div>
+                <div>
+                    <strong>Majority (~65%) spend more than 4 hours/day on screens; smartphones are primary device (89.1%).</strong>
+                </div>
+            </li>
+            <li class="insight-item">
+                <div class="insight-icon"></div>
+                <div>
+                    <strong>Most common effects: eye strain (47.8%), sleep disturbance (39.1%), reduced focus/productivity (34.8%).</strong>
+                </div>
+            </li>
+            <li class="insight-item">
+                <div class="insight-icon"></div>
+                <div>
+                    <strong>Awareness of wellbeing tools is high (~91%) but regular use is lower (~56.5%).</strong>
+                </div>
+            </li>
+            <li class="insight-item">
+                <div class="insight-icon"></div>
+                <div>
+                    <strong>54.3% are willing to reduce screen time — a clear opportunity for behavioural intervention.</strong>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <!-- SmartScreen Tracker -->
+    <section class="container section reveal" id="smartscreen">
+        <h2 class="section-title">SmartScreen Tracker – Concept</h2>
+        <div class="card">
+            <p class="summary-text">
+                SmartScreen Tracker is a motivational, AI-driven app concept that helps users reduce unhealthy screen time by combining automatic tracking, adaptive reminders, focus sessions, and a gamified rewards system. It is designed with privacy in mind (opt-in data, local processing) and cross-device tracking.
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Real-time cross-device tracking</h3>
+                <p style="color: var(--muted); font-size: 0.9rem;">Monitor usage across all your devices seamlessly</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3>Adaptive break & Focus Mode</h3>
+                <p style="color: var(--muted); font-size: 0.9rem;">Smart reminders based on your usage patterns</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Gamified streaks & rewards</h3>
+                <p style="color: var(--muted); font-size: 0.9rem;">Stay motivated with achievements and rewards</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Privacy-first: opt-in data & local processing</h3>
+                <p style="color: var(--muted); font-size: 0.9rem;">Your data stays private and secure</p>
+            </div>
+        </div>
+        
+     <!-- START: Interactive phone mockup -->
+<div class="card" style="text-align:center;margin-top:16px">
+  <div class="phone-mockup" aria-hidden="true">
+    <div class="phone-screen">
+      <div class="top-bar">
+        <div class="time">9:41</div>
+        <div class="status">🔋 87%</div>
+      </div>
+
+      <div class="content">
+        <div class="headline">Focus Session</div>
+
+        <div class="progress-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100" class="ring">
+            <circle cx="50" cy="50" r="40" class="ring-bg"></circle>
+            <circle cx="50" cy="50" r="40" class="ring-fg"></circle>
+            <text x="50%" y="54%" text-anchor="middle" class="ring-text">25m</text>
+          </svg>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><strong>Today</strong><span>5.2 hrs</span></div>
+          <div class="stat"><strong>Streak</strong><span>3 days</span></div>
+        </div>
+
+        <button class="mock-btn">Start Focus</button>
+      </div>
+
+      <div class="bottom-nav" aria-hidden="true">
+        <div>🏠</div><div>📊</div><div>🏆</div><div>⚙</div>
+      </div>
+    </div>
+  </div>
+
+  <p style="color:var(--muted);margin-top:12px">
+    SmartScreen Tracker — in-app Focus session preview
+  </p>
+</div>
+
+<style>
+/* Phone mockup styles — paste into same <style> block or a separate CSS file */
+.phone-mockup { display:inline-block; width:220px; transform:scale(1); }
+.phone-screen{
+  width:220px; height:440px; border-radius:28px; background:linear-gradient(180deg,#ffffff 0%, #f6fbff 100%);
+  box-shadow: 0 12px 30px rgba(13,55,120,0.12), inset 0 1px 0 rgba(255,255,255,0.6);
+  border: 3px solid rgba(255,255,255,0.45); position:relative; overflow:hidden;
+  margin:0 auto;
+}
+.top-bar{display:flex;justify-content:space-between;padding:12px 14px;font-size:0.82rem;color:var(--muted)}
+.time{font-weight:700;color:#0f1724}
+.status{opacity:0.85}
+.content{padding:12px 16px; text-align:center}
+.headline{font-weight:700;color:var(--primary);font-size:1.05rem;margin-bottom:10px}
+.progress-ring{width:120px;height:120px;margin:6px auto 8px;display:flex;align-items:center;justify-content:center}
+.ring{width:100%;height:100%}
+.ring-bg{fill:none;stroke:#eef6ff;stroke-width:10}
+.ring-fg{fill:none;stroke:#2D76C8;stroke-width:10;stroke-dasharray:251.2; stroke-dashoffset:188; transform-origin:center; transition:stroke-dashoffset .9s cubic-bezier(.2,.9,.2,1)}
+.ring-text{font-size:14px;fill:#0f1724;font-weight:700}
+.stats{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.stat{background:transparent;padding:8px 12px;border-radius:10px;font-size:0.82rem;color:#0f1724;display:flex;flex-direction:column;align-items:center}
+.stat span{font-weight:700;margin-top:6px;color:#0b1220}
+.mock-btn{margin-top:12px;padding:10px 18px;border-radius:999px;border:none;background:linear-gradient(90deg,var(--primary),#3B82F6);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(45,118,200,0.18)}
+.bottom-nav{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-around;padding:8px 20px;color:#1f2937;opacity:0.95;font-size:1.05rem}
+
+/* subtle animation when page loads */
+.phone-screen{transform:translateY(6px);opacity:0;animation:phoneEnter .6s ease forwards .12s}
+@keyframes phoneEnter { to { transform:translateY(0); opacity:1 } }
+
+/* responsive tweak */
+@media (max-width:480px){ .phone-mockup{transform:scale(.95)} }
+</style>
+
+<script>
+/* tiny script to animate the ring (optional) */
+document.addEventListener('DOMContentLoaded', () => {
+  const fg = document.querySelector('.ring-fg');
+  if (!fg) return;
+  // value: percent of full circle (0-100). here 25 minutes of 60 => 41.6% example
+  const percent = 41.6;
+  const circumference = 2 * Math.PI * 40; // r=40
+  const offset = circumference * (1 - percent / 100);
+  fg.style.strokeDashoffset = offset;
+});
+</script>
+<!-- END: Interactive phone mockup -->
+
+    </section>
+
+    <!-- Survey Embed -->
+    <section class="container section reveal" id="survey">
+        <h2 class="section-title">Take Our Survey</h2>
+        <div class="form-container">
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSd4CYOfPYke_AjOgpvnk4DfcARA760J_fbN3gbssDyfwSa2iw/viewform?embedded=true" class="form-iframe" title="Screen Time Survey Form"></iframe>
+            <p style="margin-top: 16px;">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSd4CYOfPYke_AjOgpvnk4DfcARA760J_fbN3gbssDyfwSa2iw/viewform " target="_blank" class="btn btn-primary">Take the survey</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- References & Download -->
+    <section class="container section reveal" id="references">
+        <h2 class="section-title">References & Download</h2>
+        <div style="display: grid; gap: 32px;">
+            <div class="references-list">
+                <h3 style="margin-bottom: 16px; color: var(--primary);">References</h3>
+                <div class="reference-item">1. Twenge, J. M., & Campbell, W. K. (2018). Associations between screen time and lower psychological well-being among children and adolescents.</div>
+                <div class="reference-item">2. Hale, L., & Guan, S. (2015). Screen time and sleep among school-aged children and adolescents: A systematic literature review.</div>
+                <div class="reference-item">3. Rosen, L. D., et al. (2014). Media and technology use predicts ill-being among children, preteens and teenagers.</div>
+                <div class="reference-item">4. World Health Organization. (2019). Guidelines on physical activity, sedentary behaviour and sleep for children under 5 years of age.</div>
+            </div>
+            
+            <div class="card" style="text-align: center;">
+                <h3 style="margin-bottom: 16px; color: var(--primary);">Download Full Report</h3>
+                <p style="margin-bottom: 24px; color: var(--muted);">Get the complete project report with detailed analysis and methodology.</p>
+                <a href="https://drive.google.com/file/d/1vn9z-S_4mpuf6YldIwYQAmIiQOvMPb2o/view?usp=sharing" class="btn btn-primary" download>
+                    <span>📄</span> Download full report (PDF)
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-links">
+            <a href="mailto:kevinmonteiro543@gmail.com">Contact: kevinmonteiro543@gmail.com</a>
+            <a href="https://twitter.com/intent/tweet?text=Impact%20of%20Screen%20Time%20on%20Digital%20Wellbeing%20—%20Kevin%20Monteiro&url=" target="_blank">Share on Twitter</a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=" target="_blank">Share on LinkedIn</a>
+        </div>
+        <p>&copy; 2025 Kevin Monteiro. SY B.Sc. Computer Science Field Project.</p>
+        
+        <!-- Analytics Placeholder -->
+        <!-- Google Analytics -->
+        <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=GA_TRACKING_ID"></script> -->
+        <!-- <script> -->
+        <!--   window.dataLayer = window.dataLayer || []; -->
+        <!--   function gtag(){dataLayer.push(arguments);} -->
+        <!--   gtag('js', new Date()); -->
+        <!--   gtag('config', 'GA_TRACKING_ID'); -->
+        <!-- </script> -->
+        <!-- Paste GA tracking ID here -->
+    </footer>
+
+    <!-- Scripts -->
+ <script>
+  // Chart Data
+  const chartData = {
+    screenTime: {
+      labels: ['Less than 2 hrs', '2–4 hrs', '4–6 hrs', '6–8 hrs', 'More than 8 hrs'],
+      values: [4.3, 34.8, 30.4, 17.4, 13]
+    },
+    deviceUsage: {
+      labels: ['Smartphone', 'Laptop/Desktop', 'Television'],
+      values: [89.1, 8.7, 2.2]
+    },
+    activities: {
+      labels: ['Social Media', 'Academic/Work', 'Gaming', 'Entertainment'],
+      values: [47.8, 47.8, 34.8, 22.8]
+    },
+    effects: {
+      labels: ['Eye strain', 'Sleep disturbance', 'Reduced focus', 'Stress/Anxiety', 'None'],
+      values: [47.8, 39.1, 34.8, 17.4, 21.7]
+    }
+  };
+
+  // Chart Options
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            // Chart.js v4: context.parsed.y for bar charts
+            const value = context.parsed && (context.parsed.y ?? context.parsed) ? (context.parsed.y ?? context.parsed) : '';
+            return (context.label ? context.label + ': ' : '') + value + '%';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        ticks: {
+          callback: function(value) { return value + '%'; }
+        }
+      }
+    },
+    animation: { duration: 900, easing: 'easeOutQuart' }
+  };
+
+  // Chart Colors
+  const colors = {
+    primary: '#2D76C8',
+    accent: '#8FB8E8',
+    palette: ['#2D76C8', '#3B82F6', '#60A5FA', '#93C5FD', '#DBEAFE']
+  };
+
+  // Utility: create a bar chart
+  function createBarChart(ctx, labels, data, palette, titleText) {
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: palette,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        ...chartOptions,
+        plugins: {
+          ...chartOptions.plugins,
+          title: {
+            display: !!titleText,
+            text: titleText,
+            font: { size: 16, weight: 'bold' }
+          }
+        }
+      }
+    });
+  }
+
+  // Initialize Charts
+  function initCharts() {
+    try {
+      // Chart 1
+      const ctx1 = document.getElementById('chart1').getContext('2d');
+      createBarChart(ctx1, chartData.screenTime.labels, chartData.screenTime.values, colors.palette, 'Average Daily Screen Time');
+
+      // Chart 2
+      const ctx2 = document.getElementById('chart2').getContext('2d');
+      createBarChart(ctx2, chartData.deviceUsage.labels, chartData.deviceUsage.values, colors.palette, 'Device Usage Patterns');
+
+      // Chart 3
+      const ctx3 = document.getElementById('chart3').getContext('2d');
+      createBarChart(ctx3, chartData.activities.labels, chartData.activities.values, colors.palette, 'Primary Screen Activities');
+
+      // Chart 4
+      const ctx4 = document.getElementById('chart4').getContext('2d');
+      createBarChart(ctx4, chartData.effects.labels, chartData.effects.values, colors.palette, 'Effects Reported');
+    } catch (err) {
+      console.error('Chart initialization error:', err);
+    }
+  }
+
+  // Download Chart as PNG
+  function downloadChart(chartId, filename) {
+    const canvas = document.getElementById(chartId);
+    if (!canvas) return alert('Chart not found');
+    const url = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.download = `${filename}.png`;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  // Copy Data as CSV (and trigger download)
+  function copyData(dataKey) {
+    const data = chartData[dataKey];
+    if (!data) return alert('Data not found');
+    let csv = 'Label,Percentage\n';
+    data.labels.forEach((label, index) => {
+      const val = data.values[index] ?? '';
+      // Escape commas in labels
+      const safeLabel = `"${String(label).replace(/"/g, '""')}"`;
+      csv += `${safeLabel},${val}\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `${dataKey}-data.csv`;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  }
+
+  // Smooth Scrolling
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Reveal on Scroll using IntersectionObserver
+  const observerOptions = { threshold: 0.12, rootMargin: '0px 0px -50px 0px' };
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('active');
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Initialize after DOM loaded
+  document.addEventListener('DOMContentLoaded', () => {
+    // Delay slightly so styles settle and canvas sizes are correct
+    setTimeout(() => initCharts(), 200);
+  });
+
+  // Deployment Instructions (shown in console)
+  console.log(`
+  🚀 DEPLOYMENT INSTRUCTIONS
+
+  1. Replace placeholders:
+     - GOOGLE_FORM_IFRAME_LINK: Add your Google Form embed URL
+     - GOOGLE_FORM_LINK: Add your Google Form direct link
+     - REPORT_PDF_LINK: Add your report PDF URL
+     - OG_IMAGE_URL: Add your social sharing image URL
+
+  2. Update data (if needed):
+     - Edit chartData object above
+
+  3. Deploy to GitHub Pages:
+     - Create new repository
+     - Upload index.html (and OG_IMAGE.png if used)
+     - Settings > Pages > Source: main / root
+
+  Happy deploying! 🎉
+  `);
+</script>
+
+</body>
+</html>
